@@ -1,0 +1,48 @@
+name: Actualizar apps
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: actualizar
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Comprobar la llave
+        id: llave
+        env:
+          KEY: ${{ secrets.APPS_TOKEN }}
+        run: |
+          if [ -n "$KEY" ]; then echo "hay=si" >> "$GITHUB_OUTPUT"; else echo "::warning::Falta el secreto APPS_TOKEN"; fi
+      - name: Crear la publicación de APK si no existe
+        if: steps.llave.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view apps >/dev/null 2>&1 || gh release create apps --title "APK" --notes "APK del drive"
+      - name: Traer las versiones nuevas
+        if: steps.llave.outputs.hay == 'si'
+        env:
+          READ_TOKEN: ${{ secrets.APPS_TOKEN }}
+          STORE_TOKEN: ${{ github.token }}
+        run: python3 tools/sync.py
+      - name: Publicar los cambios
+        if: steps.llave.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Actualiza las apps"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

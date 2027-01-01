@@ -17,3 +17,8 @@ cd ../FlipNote && git pull && bash panel.sh instalar
 ```
 
 Guarda: fecha, tipo de equipo, app y un número al azar por navegador. No guarda nombres ni IP.
+
+## Actualización automática
+Cada hora (o en Actions → Actualizar apps → Run workflow) se trae el último APK de cada app.
+Necesita el secreto `APPS_TOKEN`: token de GitHub de solo lectura (Contents y Actions) para los repos de las apps.
+Una app nueva se agrega en `apps.json` y en `APPS` de `tools/sync.py`.
