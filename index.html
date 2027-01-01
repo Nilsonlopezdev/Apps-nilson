@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nilson Drive · Mis apps</title><meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--txt:#141922;--mute:#5d6778;--line:#e1e6ee;--ac:#2f6bff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171c24;--txt:#eef1f6;--mute:#98a2b3;--line:#262d38;--ac:#6b96ff}}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,sans-serif;padding:24px 16px 48px}
+main{max-width:980px;margin:auto}h1{font-size:28px;letter-spacing:-.02em}header p{color:var(--mute)}
+input{width:100%;margin:18px 0 10px;padding:13px 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:14px}
+nav button{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+#g{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+article{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;gap:14px;align-items:center}.ic{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-size:26px;font-weight:700;object-fit:cover}
+h2{font-size:17px}small{color:var(--mute);font-size:13px}article p{color:var(--mute);flex:1}
+.b{display:flex;gap:8px}.b a,.b span{flex:1;text-align:center;padding:10px;border-radius:11px;text-decoration:none;font-weight:600;border:1px solid var(--line);color:var(--txt)}
+.b a.apk{background:var(--ac);border-color:var(--ac);color:#fff}.b span{color:var(--mute);font-weight:400}
+footer{color:var(--mute);font-size:13px;margin-top:28px}
+</style></head><body><main>
+<header><h1>Nilson Drive</h1><p>Mis apps, listas para instalar.</p></header>
+<input id="q" type="search" placeholder="Buscar app…" aria-label="Buscar app"><nav id="c"></nav><div id="g"></div>
+<footer><b>APK</b>: descárgalo en Android y permite instalar desde tu navegador. <b>Web (PWA)</b>: ábrela y elige “Agregar a pantalla de inicio”.<br>Contamos visitas y descargas de forma anónima.</footer>
+</main><script>
+const $=s=>document.querySelector(s),el=(t,p={},...h)=>{const e=Object.assign(document.createElement(t),p);e.append(...h);return e};
+const API='https://pc-nilson.tail06618d.ts.net:8443/apps/evento';
+let V;try{V=localStorage.getItem('visita')}catch(e){}
+if(!V){V=Math.random().toString(36).slice(2,12).padEnd(10,'0');try{localStorage.setItem('visita',V)}catch(e){}}
+const contar=(t,a)=>fetch(API,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({v:V,t,a})}).catch(()=>{});
+contar('entrada');
+let A=[],cat='Todas';
+function pintar(){const q=$('#q').value.toLowerCase();
+$('#g').replaceChildren(...A.filter(a=>(cat==='Todas'||a.categoria===cat)&&(a.nombre+' '+a.descripcion).toLowerCase().includes(q)).map(a=>{
+const ic=a.icono?el('img',{className:'ic',src:a.icono,alt:''}):el('div',{className:'ic',textContent:a.nombre[0]});if(!a.icono)ic.style.background=a.color;
+const b=el('div',{className:'b'});
+if(a.apk)b.append(el('a',{className:'apk',href:a.apk,download:'',textContent:`APK · ${a.mb} MB`,onclick:()=>contar('apk',a.id)}));
+if(a.pwa)b.append(el('a',{href:a.pwa,textContent:'Web (PWA)',onclick:()=>contar('web',a.id)}));
+if(!a.apk&&!a.pwa)b.append(el('span',{textContent:'Próximamente'}));
+return el('article',{},el('div',{className:'top'},ic,el('div',{},el('h2',{textContent:a.nombre}),el('small',{textContent:a.categoria+(a.nota?' · '+a.nota:'')}))),el('p',{textContent:a.descripcion}),b)}))}
+fetch('apps.json').then(r=>r.json()).then(d=>{A=d;for(const c of ['Todas',...new Set(d.map(a=>a.categoria))]){const b=el('button',{textContent:c});b.ariaPressed=c===cat;b.onclick=()=>{cat=c;for(const x of $('#c').children)x.ariaPressed=x===b;pintar()};$('#c').append(b)}pintar()});
+$('#q').oninput=pintar;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>

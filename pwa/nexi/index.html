@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-NPN7CHVDCdOGWP2RqKulHpZqTEpbiJsLS9Y17xRZ7cM=' https://cdn.jsdelivr.net/npm/; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: blob: https://cdn.jsdelivr.net/npm/; manifest-src 'self'; worker-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#08070D">
+<title>NEXI · Responde como tú</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="app" tabindex="-1"></main>
+<nav id="nav" aria-label="Principal" hidden></nav>
+<div id="bubble-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>NEXI necesita JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
