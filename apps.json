@@ -103,9 +103,10 @@
   "nota": "",
   "icono": "icons/spiderfinance.png",
   "color": "#c4303c",
-  "apk": null,
-  "mb": null,
-  "pwa": "https://nilsonlopezdev.github.io/SpiderFinance/"
+  "apk": "apk/SpiderFinance.apk",
+  "mb": 6.4,
+  "pwa": "https://nilsonlopezdev.github.io/SpiderFinance/",
+  "version": "run-51255434039"
  },
  {
   "id": "motoreactor",
